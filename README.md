@@ -1,92 +1,84 @@
 # Responsive Text Editor and Search Core
 
-Đồ án DSA A07 dùng Java 17 và Swing. Editor hỗ trợ chèn, xóa, thay vùng chọn, hoàn tác/làm lại và tìm kiếm trong văn bản. Giao diện hiển thị số liệu của lõi chỉnh sửa và tìm kiếm trong lúc thao tác.
+DSA Project A07 is a text editor built with Java 17 and Swing. It supports insertion, deletion, selection replacement, undo, redo, and text search.
 
-![Giao diện editor với tài liệu mẫu và bảng Live metrics](docs/editor-preview.png)
+![Editor displaying a sample document and the Live metrics panel](docs/editor-preview.png)
 
-Vùng soạn thảo hiển thị số dòng và đánh dấu dòng hiện tại. Thanh tìm kiếm hiển thị vị trí kết quả đang chọn. Bảng **Live metrics** hiển thị kích thước tài liệu, lịch sử chỉnh sửa và chi phí của thao tác gần nhất.
+The editor displays line numbers and highlights the current line. The search bar shows the position of the selected match. The **Live metrics** panel reports document size, edit history, and the cost of recent edits and searches.
 
-## Chạy project
+## Run the project
 
-Cài JDK 17 trở lên và mở terminal trong thư mục chứa README.
+Install JDK 17 or later and open a terminal in the project root.
+
+### PowerShell on Windows
 
 ```powershell
 .\build.ps1 run
 ```
 
-Nếu PowerShell chặn script, có thể chạy bằng lệnh sau.
+If PowerShell blocks the script, run it in a separate PowerShell process.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 run
 ```
 
-### Maven trên Windows, macOS và Linux
+Run `.\build.ps1 build` to create `build/responsive-text-editor.jar` using the JDK and PowerShell.
+
+### Maven on Windows, macOS, and Linux
 
 ```sh
 mvn package
 java -jar target/responsive-text-editor.jar
 ```
 
-Trong IDE, chọn JDK 17 và chạy lớp `editor.Main`. Nếu máy chỉ có JDK và PowerShell, `.\build.ps1 build` tạo JAR tại `build/responsive-text-editor.jar`.
+In an IDE, select JDK 17 and run `editor.Main`.
 
-## Điều khiển
+## Editor controls
 
-| Tác vụ | Cách thực hiện |
+| Task | Controls |
 |---|---|
-| Sửa văn bản | Gõ tại con trỏ, dùng Backspace/Delete, hoặc bôi đen rồi gõ để thay vùng chọn. |
-| Hoàn tác và làm lại | **Undo** / **Redo**, hoặc `Ctrl+Z` / `Ctrl+Y` trên Windows. Undo khôi phục cả con trỏ và hướng vùng chọn. Một sửa đổi mới sau Undo xóa nhánh Redo. |
-| Tìm kiếm | Nhập từ vào **Find** hoặc dùng `Ctrl+F`. Bấm **Find next**, Enter trong ô tìm kiếm hoặc `F3` để chuyển tiếp, quay về đầu khi tới cuối. Kết quả tự cập nhật sau khi sửa. Tìm kiếm phân biệt hoa thường và đếm cả kết quả chồng lấn. Giao diện tô kết quả trong vùng đang nhìn thấy, tối đa 700 lần tô cùng lúc. |
-| Mở và lưu | **Open**, **Save**, **Save as** xử lý tệp văn bản UTF-8. Editor hỏi lưu nếu đổi tài liệu đang sửa. |
-| Mở kịch bản mẫu | **Short demo** mở ví dụ của đề. **100k demo** tạo tài liệu 100.000 đơn vị UTF-16. **Start**, **Middle**, **End** di chuyển con trỏ để thử sửa ở từng vùng. |
+| Edit text | Type at the caret, use Backspace or Delete, or select text and type to replace it. |
+| Undo and redo | Use **Undo** and **Redo**, or press `Ctrl+Z` and `Ctrl+Y` on Windows. Undo restores the caret and selection direction. A new edit after Undo clears the redo history. |
+| Find text | Type in **Find** or press `Ctrl+F`. Use **Find next**, Enter in the search field, or `F3` to move through matches and wrap to the beginning. Search updates after edits, is case-sensitive, and counts overlapping matches. The editor highlights up to 700 matches in the visible area at once. |
+| Open and save | Use **Open**, **Save**, and **Save as** with UTF-8 text files. The editor prompts you to save unsaved changes before switching documents. |
+| Load a sample | **Short demo** loads the assignment example. **100k demo** loads a document of 100,000 UTF-16 code units. Use **Start**, **Middle**, and **End** to move the caret to each region. |
 
-## Demo khoảng 4 phút
+## Four-minute demo
 
-1. Chọn **Short demo**, gõ `alpha` vào **Find**. Hai kết quả ở offset `0` và `11`. Sao chép `gamma`, bôi đen `beta` rồi dán bằng `Ctrl+V` để tạo một thao tác thay vùng chọn. Văn bản thành `alpha gamma alpha` và lần xuất hiện thứ hai chuyển sang offset `12`. Dùng **Find next** để lần lượt xem các vị trí.
-2. Bấm **Undo**. Văn bản trở về `alpha beta alpha` và vùng chọn `beta` được khôi phục. Bấm **Redo** để áp lại thay đổi. Undo thêm một lần rồi gõ từ mới để minh họa nhánh Redo bị xóa.
-3. Chọn **100k demo**. Tìm lại `alpha`, rồi bấm **Start**, **Middle** và **End**. Ở mỗi vị trí, thử chèn hoặc xóa một đoạn ngắn và nhìn số **Piece visits**, **Nodes built**, **Extracted units** và thời gian thực thi. Bấm **Find next** sau khi sửa để kiểm tra kết quả dùng vị trí mới.
-4. Mở CSV benchmark và so sánh p95 tại đầu, giữa và cuối tài liệu. Chỉ ra các hàng Undo, Redo và Search. Giải thích vì sao mỗi lần sửa chỉ tổ chức lại một phần cây, còn tìm tất cả kết quả phải quét văn bản.
+1. Click **Short demo** and enter `alpha` in **Find**. Use **Find next** to show the matches at offsets `0` and `11`. Copy `gamma`, select `beta`, and paste once with `Ctrl+V`. The text becomes `alpha gamma alpha` and the second match moves to offset `12`.
+2. Click **Undo** to restore `alpha beta alpha` and the selection of `beta`. Click **Redo** to apply the replacement again. Undo once more and make a new edit to show that it clears the redo history.
+3. Click **100k demo** and search for `alpha`. Use **Start**, **Middle**, and **End** to insert or delete a short passage in each region. Point to **Piece visits**, **Nodes built**, **Extracted units**, and the elapsed time. Click **Find next** after an edit to show the updated match position.
+4. Open the benchmark CSV and compare p95 edit times at the start, middle, and end of the document. Point to the Undo, Redo, and Search rows. Explain how an edit rebuilds the affected tree nodes and how search scans the text to find every match.
 
-## Kiểm thử và benchmark
+## Tests and benchmark
 
 ```powershell
 .\build.ps1 test
 .\build.ps1 benchmark
 ```
 
-Tương đương với `java -jar <jar> --test` và `java -jar <jar> --benchmark build/benchmark.csv`. Bộ kiểm tra bao gồm ví dụ `alpha beta alpha`, vùng chọn ngược, Unicode, tìm kiếm qua ranh giới mảnh, thao tác ngẫu nhiên và khôi phục lịch sử.
+These commands are equivalent to `java -jar <jar> --test` and `java -jar <jar> --benchmark build/benchmark.csv`. The test suite covers the `alpha beta alpha` example, backward selections, Unicode, matches across piece boundaries, randomized edits, and history restoration.
 
-Benchmark phát lại 10.000 thao tác hỗn hợp trên tài liệu 100.000 đơn vị UTF-16, sau đó undo và redo toàn bộ. Mô hình tham chiếu dùng `StringBuilder`. Chương trình kiểm tra độ dài và trạng thái con trỏ sau mỗi thao tác, so sánh toàn văn ở mỗi mốc 100 thao tác và cuối mỗi lượt, rồi đối chiếu 30 lần tìm với `String.indexOf`. CSV ghi số phép đo, trung bình, p95, số lượt thăm mảnh, số đơn vị trích ra cho lịch sử và dung lượng văn bản của lịch sử. Số liệu benchmark đo lõi và mô hình tham chiếu, tách khỏi chi phí vẽ và cập nhật của Swing.
+The benchmark replays 10,000 mixed edits on a document of 100,000 UTF-16 code units, then undoes and redoes all edits. It uses `StringBuilder` as a reference model. It checks document length and caret state after each operation, compares the full text every 100 operations and at the end of each pass, and validates 30 searches against `String.indexOf`. The CSV records operation counts, mean and p95 latency, piece visits, code units extracted for history, and history payload size. Timings cover the editor core and reference model outside the Swing rendering and update cycle.
 
-## Cấu trúc thư mục
+## Project structure
 
-| Đường dẫn | Nội dung |
+| Path | Contents |
 |---|---|
-| `src/main/java/editor/` | Lõi chỉnh sửa, tìm kiếm, giao diện Swing, bộ kiểm thử và benchmark. |
-| `docs/editor-preview.png` | Ảnh giao diện dùng trong README. |
-| `pom.xml`, `build.ps1` | Cấu hình Maven và script build trực tiếp bằng JDK trên Windows. |
+| `src/main/java/editor/` | Editing core, search, Swing UI, verification suite, and benchmark. |
+| `docs/editor-preview.png` | Application screenshot. |
+| `pom.xml`, `build.ps1` | Maven configuration and a Windows build script that uses the JDK directly. |
 
-## Thiết kế và phân công
+## Design and team responsibilities
 
-| Thành viên | Phần phụ trách |
+| Team member | Responsibilities |
 |---|---|
-| TV1 | `PieceBuffer` và `EditorModel`. Lưu văn bản bằng mảnh tham chiếu tới chuỗi bất biến, dùng implicit treap để tách/nối và lưu lịch sử theo thao tác. |
-| TV2 | `EditorFrame` và `SearchController`. Gắn thao tác Swing với lõi, xử lý file, điều hướng và tô kết quả. |
-| TV3 | `TextSearch`, `Verification`, `Benchmark`. Cài KMP, đối chiếu kết quả và chuẩn bị demo. |
+| Member 1 | `PieceBuffer` and `EditorModel`. Implement the piece table, implicit treap, and edit history. |
+| Member 2 | `EditorFrame` and `SearchController`. Connect Swing controls to the editing core and handle files, navigation, and match highlighting. |
+| Member 3 | `TextSearch`, `Verification`, and `Benchmark`. Implement KMP, validate results, and prepare the demo. |
 
-Lõi nhận offset theo đơn vị UTF-16 của Java, giống vị trí con trỏ Swing. Các mảnh trỏ tới văn bản gốc hoặc khối được chèn. Một lần sửa tạo lại những nút cây bị ảnh hưởng. Undo/redo lưu phần bị xóa và phần được chèn cùng trạng thái con trỏ. Chỉ số **History payload** quy đổi phần văn bản lưu trong hai ngăn lịch sử sang hai byte mỗi đơn vị UTF-16. Chỉ số này mô tả tải dữ liệu, còn heap thật phụ thuộc JVM, nút cây, Swing và các đối tượng lịch sử.
+The editor core uses Java UTF-16 offsets, which match Swing caret positions. Pieces reference immutable strings containing the original text or inserted text. The implicit treap splits and joins pieces during edits and rebuilds the affected nodes. Each history entry stores the deleted and inserted text along with the caret state. **History payload** counts two bytes per stored UTF-16 code unit. Actual heap usage also includes the JVM, tree nodes, Swing components, and history objects.
 
-Tìm kiếm dùng KMP đi qua các mảnh của một bản chụp bất biến và chạy ở luồng nền. Khi người dùng đổi truy vấn hoặc tài liệu, kết quả cũ bị hủy hoặc bỏ qua. Chế độ tìm kiếm hiển thị số phép so sánh khi quét văn bản.
+Search runs KMP in a background thread over the pieces in an immutable snapshot. The editor cancels or discards stale results when the query or document changes. The search panel reports the number of comparisons made during the scan.
 
-## Đưa lên GitHub
-
-Tạo repository trống và thay URL mẫu bằng URL repo của nhóm.
-
-```sh
-git init -b main
-git add .
-git commit -m "Implement A07 responsive text editor"
-git remote add origin https://github.com/YOUR-TEAM/responsive-text-editor.git
-git push -u origin main
-```
-
-`.gitignore` loại JAR, CSV benchmark và cấu hình IDE sinh ra trong quá trình build.
+The ignore rules exclude generated JARs, benchmark CSV files, and local IDE settings.
